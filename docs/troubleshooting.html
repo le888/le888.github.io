@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Troubleshooting | Capsule Shadows | LeYouGame</title><link rel="stylesheet" href="../style.css"><link rel="icon" href="../assets/icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="/#work">Work</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main id="main" class="doc"><p><a href="/#documentation">All guides</a></p><p class="doc-note">Capsule Shadows for URP · Version 1.0.0 documentation · Unity 6000.3.27f1 / URP 17.3.0</p><h1>Troubleshooting</h1>
+<h2>No visible effect</h2>
+<ul>
+<li>Run Setup &gt; Check Configuration. Is this the renderer used by the current camera
+  and quality level? Is RenderGraph enabled, and is the feature active?</li>
+<li>Are shader resources assigned? Use Repair Resources in the feature inspector.</li>
+<li>Is the receiver using CapsuleShadows/Lit? When conversion creates copies, assign
+  those copies to the receiver renderers.</li>
+<li>Is indirect light present? Direct light and emission intentionally stay unchanged.</li>
+<li>Are the caster, endpoints and positive radii active? Does a directional light exist?</li>
+<li>If receiver filtering is enabled, do the receiver object layers match the mask?</li>
+<li>Overlay, XR, transparency and devices without compute are unsupported.</li>
+</ul>
+<h2>Too dark / detached or oversized shape</h2>
+<p>Fit capsule radii and endpoint offsets to the animated model. Reduce Strength,
+raise Minimum Visibility or try strongest-only aggregation. Review inherited scale.</p>
+<h2>Characters receive unwanted occlusion</h2>
+<p>Filter receivers to your ground/wall layers. Alternatively implement early stencil
+exclusion, taking account of the timing and stencil ownership described in Compatibility.</p>
+<h2>Some characters are missing</h2>
+<p>Check Max Capsules against the actual scene count. Ten seven-capsule characters
+need at least 70. Capacity is clamped to 256. Check distance fade and caster activation.</p>
+<h2>Soft edges flicker or contact detail disappears</h2>
+<p>Compare Full/Half/Quarter at the same camera pose. Quarter sacrifices small details.
+Review render scale and depth boundaries. There is no temporal stabilization.</p>
+<h2>Build differs from the Editor</h2>
+<p>Player diagnostics are compiled out by default. Use CAPSULE_SHADOW_FORCE_RELEASE
+in Editor comparisons or CAPSULE_SHADOW_DEBUG for a diagnostic Player. Include the
+receiver materials in scenes/assets used by the build so their shader is retained.
+Check the build log for shader errors and validate on the target graphics API.</p>
+<h2>Reporting an issue</h2>
+<p>Include Unity/URP versions, device/API, rendering path, resolution/render scale,
+feature settings, capsule count, reproducible steps, log and an Off/On comparison.
+Remove proprietary content from minimal reproductions. Contact LeYouGame at liuleyou888@gmail.com. See support.html for the reporting checklist.</p></main><footer><div class="wrap footer-inner"><span>© 2026 LeYouGame / liuleyou</span><span>Independent Unity rendering tools. Not affiliated with Unity Technologies.</span></div></footer></body></html>

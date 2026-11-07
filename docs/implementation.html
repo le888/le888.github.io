@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Illustrated Implementation Guide | Capsule Shadows | LeYouGame</title><link rel="stylesheet" href="../style.css"><link rel="icon" href="../assets/icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="/#work">Work</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main id="main" class="doc"><p><a href="/#documentation">All guides</a></p><p class="doc-note">Capsule Shadows for URP · Version 1.0.0 documentation · Unity 6000.3.27f1 / URP 17.3.0</p><h1>Illustrated Implementation Guide</h1>
+<p>This guide describes the shipped C# / HLSL implementation of Capsule Shadows for URP, using Unity 6000.3.27f1 and URP 17.3.0 as the baseline. The diagrams are explanatory illustrations, not benchmark captures. Source links are relative to the product folder and remain usable after relocation.</p>
+<h2>1. Rendering pipeline</h2>
+<p><img alt="Rendering pipeline from animated capsules to material lighting" src="Images/Pipeline.png" /></p>
+<p>A caster supplies world-space capsule endpoints <strong>A</strong>, <strong>B</strong> and radius <strong>r</strong>. Endpoints follow Transforms, so the same representation works with Animator-driven bones or procedural animation; it does not read or deform a skinned mesh. Humanoid mapping creates seven initial shapes, which should be tuned to the character.</p>
+<p>The manager collects capsules; the renderer feature uploads the selected camera's candidates. Conservative CPU bounds reject irrelevant capsules when finite distance fading permits it. GPU tile lists further restrict each 16 x 16 block of shadow pixels to capsules whose conservative screen rectangles overlap that block. A capsule outside the visible image can still contribute if its influence reaches visible receivers. Upload capacity is finite; excess capsules are omitted.</p>
+<p>After the depth prepass, compute reads opaque depth and the inverse view-projection matrix to reconstruct world position <strong>P</strong>. It evaluates visibility at Full, Half or Quarter resolution per axis. A separate pass reconstructs full-resolution visibility before integrated opaque materials consume it. Diagnostic display paths are separate from this normal lighting path.</p>
+<p>Source: <span>caster (source included in the Unity package)</span>, <span>manager (source included in the Unity package)</span>, <span>renderer feature (source included in the Unity package)</span>, <span>compute shader (source included in the Unity package)</span>.</p>
+<h2>2. Approximating a capsule with a representative sphere</h2>
+<p><img alt="Representative sphere and light/blocker angular caps" src="Images/AngularOverlap.png" /></p>
+<p>Let <strong>D</strong> be the normalized direction toward the selected directional projection source, <strong>E = B - A</strong>, and <strong>Eperp = E - dot(D, E) D</strong>. The implementation selects a point along the capsule axis:</p>
+<pre><code class="language-text">u = clamp(-dot(A - P, Eperp) / dot(Eperp, Eperp), 0, 1)
+S = A + u E
+</code></pre>
+<p>This minimizes distance to the line through P in direction D, measured perpendicular to D. If the projected axis is degenerate (denominator &lt;= 1e-8), u is 0.5. The sphere centered at S uses the capsule radius r. This is a receiver-dependent approximation, not an exact integral over the full capsule silhouette.</p>
+<p>Before this approximation, a closest-point-on-segment test checks whether P is inside the actual capsule. If so, single-capsule visibility is zero. A nonpositive radius contributes no occlusion. Otherwise, a representative sphere behind P relative to D is rejected.</p>
+<h2>3. Angular overlap becomes visibility</h2>
+<p>With <strong>V = S - P</strong> and <strong>L = length(V)</strong>:</p>
+<pre><code class="language-text">alpha = light-source half-angle, clamped to [1e-4, pi/2] radians
+beta  = atan(r / max(L, 1e-5))
+delta = acos(clamp(dot(V / max(L, 1e-5), D), -1, 1))
+</code></pre>
+<p>Alpha describes the apparent source extent; beta is the implementation's approximate blocker angular radius; delta is their angular separation. Increasing alpha generally broadens and softens the effect. The projection source gives a direction and an artistic angular extent; this does not integrate all directions of an environment map.</p>
+<p>The area of a spherical cap with angular radius t is:</p>
+<pre><code class="language-text">CapArea(t) = 4 pi sin(t / 2)^2
+</code></pre>
+<p>The overlap calculation uses a smooth approximation. Let small = min(alpha, beta), big = max(alpha, beta):</p>
+<ul>
+<li>No overlap when delta &gt;= alpha + beta, or small &lt;= 1e-6.</li>
+<li>Full containment when delta &lt;= big - small: overlap = CapArea(small).</li>
+<li>Otherwise, t = clamp((delta - (big - small)) / (2 small), 0, 1), and overlap = (1 - t<em>t</em>(3 - 2*t)) * CapArea(small).</li>
+</ul>
+<p>Single-capsule visibility is <strong>1 - clamp(overlap / CapArea(alpha), 0, 1)</strong>. This smooth interpolation is not the exact intersection area of spherical caps. The representative sphere, atan radius and overlap interpolation are deliberate approximations; the effect should not be interpreted as physically exact area-light shadowing.</p>
+<p>Source: <span>CapsuleShadowCommon.hlsl (source included in the Unity package)</span>, functions <code>CapsuleRepresentativeSphere</code>, <code>CapsuleCapArea</code>, <code>CapsuleCapIntersection</code> and <code>CapsuleVisibility</code>. The <span>C# math reference (source included in the Unity package)</span> provides corresponding geometry calculations.</p>
+<h2>4. Distance fading and multiple capsules</h2>
+<p>With distance fading enabled, a sphere at L &gt;= Max Shadow Distance contributes no occlusion. For other outside-capsule points:</p>
+<pre><code class="language-text">fade = clamp(3 L / MaxShadowDistance - 2, 0, 1)
+visibility = lerp(singleCapsuleVisibility, 1, fade)
+</code></pre>
+<p>Fading therefore starts at two-thirds of the configured distance and reaches full visibility at its end. Inside-capsule handling occurs first. Disabling fading removes the finite cutoff and disables optimizations that rely on a finite influence range.</p>
+<p>Compute combines candidate values either by multiplication or by taking the minimum (strongest-only). Multiplication can darken overlapping capsules more strongly; it is not an exact union of their angular silhouettes. <code>Minimum Visibility</code> clamps the combined result and permits early termination once that bound is reached. Avoid redundant capsules and tune the minimum to prevent overly dark contact regions.</p>
+<h2>5. Depth-aware reconstruction and receiver filtering</h2>
+<p>Compute stores visibility and eye depth together. Half and Quarter modes reduce each image dimension, giving approximately one-quarter and one-sixteenth as many compute pixels respectively; they do not reduce the final visibility texture resolution or guarantee equivalent frame-time savings.</p>
+<p>The reconstruction pass examines four neighboring low-resolution samples. Bilinear spatial weights are multiplied by depth similarity weights (Gaussian or the selectable polynomial approximation). Samples on a different depth surface contribute less, reducing shadow bleeding across silhouettes. If all weights are negligible, a sufficiently close-depth sample is used; otherwise visibility defaults to 1. Full resolution normally uses the matching sample directly, with filtering retained for depth mismatches.</p>
+<p>Optional receiver-layer filtering redraws selected opaque objects into a mask. Optional stencil exclusion compares against an existing stencil value; it does not allocate or write a stencil bit. Sky and excluded receivers remain fully visible. Low-resolution depth sampling can still miss thin geometry or small contact details.</p>
+<p>Source: <span>CapsuleShadowComposite.shader (source included in the Unity package)</span>, functions <code>UpsampleFiltered</code>, <code>Upsample</code> and <code>FragMultiply</code>.</p>
+<h2>6. Applying visibility to lighting</h2>
+<p><img alt="Conceptual comparison of contact shading inside an ordinary shadow" src="Images/Lighting.png" /></p>
+<p>After reconstruction and filtering, Strength blends the result toward full visibility:</p>
+<pre><code class="language-text">factor = lerp(1, reconstructedVisibility, clamp(Strength, 0, 1) * receiverMask)
+final lighting = direct lighting + factor * URP GlobalIllumination(...) + emission
+</code></pre>
+<p>The HLSL wrapper multiplies the returned URP <code>GlobalIllumination</code> contribution, including its indirect diffuse and specular terms. It does not multiply the finished camera color in the normal rendering path. Direct light and emission remain in URP's original code.</p>
+<p>This explains the central use case: ordinary URP shadows can already block sunlight, while the capsule effect adds local attenuation to the remaining indirect illumination. A receiver with negligible indirect illumination will show little change. Standard URP Lit materials must be converted to <code>CapsuleShadows/Lit</code>, or custom shaders must explicitly integrate the provided wrapper. Installing the renderer feature alone is insufficient.</p>
+<p>Source: <span>CapsuleShadowIndirectLighting.hlsl (source included in the Unity package)</span>. See <a href="shader-integration.html">Shader Integration</a> for integration instructions.</p>
+<h2>7. Relation to SSAO and practical limits</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>This capsule implementation</th>
+<th>Typical depth-based SSAO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Occluder input</td>
+<td>Explicit world-space capsule endpoints and radii</td>
+<td>Visible scene depth, often normals</td>
+</tr>
+<tr>
+<td>Receiver input</td>
+<td>Opaque screen depth</td>
+<td>Screen depth</td>
+</tr>
+<tr>
+<td>Offscreen occluders</td>
+<td>Can contribute through uploaded capsules and their influence bounds</td>
+<td>Missing depth usually limits contributions</td>
+</tr>
+<tr>
+<td>Shape detail</td>
+<td>Coarse capsule approximation</td>
+<td>Can capture visible mesh detail</td>
+</tr>
+<tr>
+<td>Lighting integration</td>
+<td>Explicit multiplication of URP indirect contribution</td>
+<td>Depends on the SSAO implementation</td>
+</tr>
+</tbody>
+</table>
+<p>This is directional approximate character occlusion, not mesh-accurate shadow mapping or full environment occlusion. Transparent receivers, Overlay cameras and XR are unsupported. RenderGraph and compute support are required. MSAA and hardware dynamic resolution are not certified. See <a href="compatibility.html">Compatibility</a> for the support boundaries.</p>
+<p>For diagnosis, inspect visibility, depth, receiver mask, representative-sphere parameters and tile diagnostics using the renderer feature's debug modes. Debug outputs are normally compiled out of Player builds. Performance should be measured in an actual Player with the same scene and camera while toggling the feature; offline video frame rates are not runtime performance measurements.</p></main><footer><div class="wrap footer-inner"><span>© 2026 LeYouGame / liuleyou</span><span>Independent Unity rendering tools. Not affiliated with Unity Technologies.</span></div></footer></body></html>

@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>User Guide | Capsule Shadows | LeYouGame</title><link rel="stylesheet" href="../style.css"><link rel="icon" href="../assets/icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="/#work">Work</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main id="main" class="doc"><p><a href="/#documentation">All guides</a></p><p class="doc-note">Capsule Shadows for URP · Version 1.0.0 documentation · Unity 6000.3.27f1 / URP 17.3.0</p><h1>User Guide</h1>
+<h2>How it works</h2>
+<p>Each caster supplies world-space capsule endpoints and radii. A directional light
+provides the projection direction. CPU conservative bounds and 16×16 GPU tile lists
+reduce capsule candidates. Compute evaluates visibility at Full/Half/Quarter
+resolution. Depth-aware upsampling and optional receiver/stencil filtering produce
+a full-resolution visibility texture. Integrated opaque materials multiply their
+indirect-light contribution by this value before adding direct light and emission.</p>
+<p>This is an approximate character occlusion technique. It is not mesh-accurate
+shadowing, multi-directional environment occlusion or a replacement for URP shadows.</p>
+<p>For the geometry, equations, illustrated pipeline and source references, see the
+<a href="implementation.html">Illustrated Implementation Guide</a>.</p>
+<h2>Caster</h2>
+<ul>
+<li>Endpoints A/B: animated Transforms; local offsets are transformed with each endpoint.</li>
+<li>Radius and Radius Scale: world radius before optional inherited scaling.</li>
+<li>Inherit Transform Scale: multiplies radius by A's largest absolute scale axis.
+  Nonuniform scale therefore uses a conservative spherical approximation.</li>
+<li>Main Directional Light: optional explicit direction. Otherwise URP main light is used.</li>
+<li>Debug Receiver: optional point for representative-sphere gizmos.</li>
+</ul>
+<p>Humanoid mapping supplies seven rough initial shapes. Tune them to your model.
+Mapping replaces the current capsule array and supports Undo. Generic rigs use
+manual Transform references. No mesh or Animator is required at runtime.</p>
+<h2>Renderer feature</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable</td>
+<td>Toggle the effect</td>
+</tr>
+<tr>
+<td>Show In Scene View</td>
+<td>Opt into Scene View rendering</td>
+</tr>
+<tr>
+<td>Strength</td>
+<td>Overall indirect occlusion intensity</td>
+</tr>
+<tr>
+<td>Light Angle Degrees</td>
+<td>Apparent source half-angle; larger values soften the effect</td>
+</tr>
+<tr>
+<td>UE Angle Boost</td>
+<td>Legacy artistic control: angle ×5, clamped to 1–30 degrees; not an engine compatibility mode</td>
+</tr>
+<tr>
+<td>Max Shadow Distance</td>
+<td>Distance-fade range in world units</td>
+</tr>
+<tr>
+<td>Enable Distance Fade</td>
+<td>Fades remote influence; required for finite-range culling</td>
+</tr>
+<tr>
+<td>Multiply Visibility</td>
+<td>Multiply approximate capsule visibility; disable for strongest-only aggregation</td>
+</tr>
+<tr>
+<td>Minimum Visibility</td>
+<td>Lower bound after aggregation; also enables safe early exit</td>
+</tr>
+<tr>
+<td>Enable Receiver Mask</td>
+<td>Redraw selected opaque layers into a receiver mask; adds work</td>
+</tr>
+<tr>
+<td>Receiver Layer Mask</td>
+<td>Your project's receiving layers; ignored when filtering is off</td>
+</tr>
+<tr>
+<td>Enable Stencil Exclusion</td>
+<td>Exclude pixels matching an already written stencil value</td>
+</tr>
+<tr>
+<td>Excluded Stencil Value</td>
+<td>Full eight-bit comparison; does not allocate a stencil bit</td>
+</tr>
+<tr>
+<td>Resolution</td>
+<td>Full / Half / Quarter per axis, rounded up, at least 1×1</td>
+</tr>
+<tr>
+<td>Depth Weight</td>
+<td>Fast Polynomial or Gaussian upsampling</td>
+</tr>
+<tr>
+<td>Max Capsules</td>
+<td>Per-feature upload capacity, 1–256; excess capsules are omitted</td>
+</tr>
+<tr>
+<td>CPU Culling</td>
+<td>Conservative finite-range camera frustum culling</td>
+</tr>
+<tr>
+<td>Tile Culling</td>
+<td>Conservative 16×16 shadow-pixel candidate lists; requires distance fade</td>
+</tr>
+<tr>
+<td>Debug Mode / Capsule Index</td>
+<td>Visibility, depth, masks, geometry math and tile diagnostics</td>
+</tr>
+</tbody>
+</table>
+<p>Prefer fewer well-fitted capsules over redundant overlapping shapes. Exceeding
+capacity does not automatically choose the visually most important characters.
+Size capacity for your scene or disable distant/LOD casters explicitly.</p>
+<h2>Debug and Player builds</h2>
+<p>The Editor uses diagnostic RGBA output by default. Player builds use RG output
+and compile out diagnostic views. Define <code>CAPSULE_SHADOW_DEBUG</code> to enable Player
+diagnostics. <code>CAPSULE_SHADOW_FORCE_RELEASE</code> takes precedence and forces RG output
+in the Editor too. Use the actual Player path when profiling release performance.</p>
+<p>The legacy serialized <code>enableInPlaceComposite</code> field is retained for existing
+assets but does not control normal GI rendering.</p>
+<h2>Performance measurement</h2>
+<p>Compare feature Off/On in the same Player, at identical camera pose, character
+pose, render scale, resolution and quality. Warm up shaders, hide the panel and
+alternate samples. Record device, API, actual uploaded capsule count, resolution,
+coverage, Full/Half/Quarter and receiver filtering. GPU frame-time deltas include
+any extra depth/mask/output work, not just the compute kernel. Quarter reduces
+visibility pixels, but the final visibility texture remains full resolution.</p></main><footer><div class="wrap footer-inner"><span>© 2026 LeYouGame / liuleyou</span><span>Independent Unity rendering tools. Not affiliated with Unity Technologies.</span></div></footer></body></html>

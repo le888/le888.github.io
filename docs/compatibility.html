@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compatibility and Known Limitations | Capsule Shadows | LeYouGame</title><link rel="stylesheet" href="../style.css"><link rel="icon" href="../assets/icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="/#work">Work</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main id="main" class="doc"><p><a href="/#documentation">All guides</a></p><p class="doc-note">Capsule Shadows for URP · Version 1.0.0 documentation · Unity 6000.3.27f1 / URP 17.3.0</p><h1>Compatibility and Known Limitations</h1>
+<h2>Baseline</h2>
+<p>Development baseline: Unity 6000.3.27f1, URP 17.3.0, RenderGraph enabled.
+Other Unity/URP versions are not claimed compatible until tested; shader integration
+uses URP lighting internals and should be reviewed on upgrades.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Status / boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RenderGraph</td>
+<td>Required; Compatibility Mode skips rendering</td>
+</tr>
+<tr>
+<td>Forward / Forward+ / Deferred+</td>
+<td>Implemented; prior Metal Editor correctness checks exist</td>
+</tr>
+<tr>
+<td>Base Game cameras</td>
+<td>Supported code path</td>
+</tr>
+<tr>
+<td>Scene View</td>
+<td>Optional via Show In Scene View</td>
+</tr>
+<tr>
+<td>Overlay / Preview / Reflection cameras</td>
+<td>Skipped</td>
+</tr>
+<tr>
+<td>XR / stereo / non-Tex2D targets</td>
+<td>Not supported; skipped</td>
+</tr>
+<tr>
+<td>Opaque CapsuleShadows/Lit</td>
+<td>Integrated receiver shader</td>
+</tr>
+<tr>
+<td>Standard URP Lit / Shader Graph / third-party shaders</td>
+<td>Require conversion or custom HLSL integration</td>
+</tr>
+<tr>
+<td>Transparent receivers, particles, UI</td>
+<td>Not supported</td>
+</tr>
+<tr>
+<td>Directional light</td>
+<td>One direction used for capsule projection</td>
+</tr>
+<tr>
+<td>Point / spot / per-character environment direction</td>
+<td>Not implemented</td>
+</tr>
+<tr>
+<td>MSAA / hardware dynamic resolution / camera stacking</td>
+<td>Require dedicated target-project validation; not advertised supported</td>
+</tr>
+<tr>
+<td>WebGL / devices without compute shaders</td>
+<td>Not supported</td>
+</tr>
+<tr>
+<td>Windows DX11/DX12 / Android GLES</td>
+<td>Not certified by this release preparation</td>
+</tr>
+<tr>
+<td>Android Vulkan / iOS Metal</td>
+<td>Historical device reports exist; not a broad device certification</td>
+</tr>
+</tbody>
+</table>
+<p>The new release preparation report in the repository records the checks actually
+run for packaging changes. Historical benchmark notes are development evidence,
+not performance guarantees for arbitrary scenes or hardware.</p>
+<h2>Filtering and materials</h2>
+<p>Receiver-mask redraw uses an override material, so it cannot reproduce arbitrary
+vertex displacement, custom alpha clipping or double-sided rules. Check these
+materials individually or implement a dedicated mask path. Turning receiver
+filtering off avoids that redraw, but all integrated visible opaque receivers,
+including characters, can then receive occlusion.</p>
+<p>Stencil values must be present <strong>before visibility generation</strong>. A value written
+only in a later Forward/GBuffer pass is too late. The example character shader
+provides an early <code>CapsuleShadowStencil</code> pass; it writes all eight stencil bits
+with value 10 when enabled. Account for other effects using stencil. Exclusion
+alone does not write stencil values on arbitrary materials.</p>
+<p>Capsules approximate body shape. Self-occlusion, overlap darkening, missing fine
+contact details at Quarter, and camera-dependent upsampling edges can occur.
+There is no temporal accumulation. Nonuniform skeletal scaling is approximate.</p>
+<p>Unsupported compute/UAV formats, no active capsules or no valid light skip the
+effect. No alternative CPU renderer or Built-in/HDRP implementation is included.</p></main><footer><div class="wrap footer-inner"><span>© 2026 LeYouGame / liuleyou</span><span>Independent Unity rendering tools. Not affiliated with Unity Technologies.</span></div></footer></body></html>

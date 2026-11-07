@@ -1,0 +1,36 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.000
+Capsule Shadows for URP
+Contact shadows, even inside existing shadows — LeYouGame
+
+2
+00:00:04.000 --> 00:00:08.000
+OFF / ON — The environment shadow stays enabled.
+Only capsule occlusion changes.
+
+3
+00:00:08.000 --> 00:00:12.000
+Inside the existing environment shadow, capsule occlusion
+adds soft indirect contact shadows beneath the character.
+
+4
+00:00:12.000 --> 00:00:18.000
+Capsules follow animated Transform endpoints.
+Seven capsules, viewed from a moving camera.
+
+5
+00:00:18.000 --> 00:00:26.000
+Ten animated characters inside an environment shadow. Seventy capsules.
+Visual demonstration, not a performance benchmark.
+
+6
+00:00:26.000 --> 00:00:32.000
+Full / Half / Quarter computation resolution.
+Choose the detail and cost balance for your scene.
+
+7
+00:00:32.000 --> 00:00:37.000
+Requires Unity 6000.3, URP 17.3, RenderGraph and compute shaders.
+Opaque receivers need CapsuleShadows/Lit or custom HLSL integration.

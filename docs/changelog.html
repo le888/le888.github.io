@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Version history | LeYouGame</title><link rel="stylesheet" href="../style.css"></head><body><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="/#work">Work</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main class="doc" id="main"><h1>Changelog</h1>
+<h2>1.0.0 — release candidate</h2>
+<ul>
+<li>GI-only capsule visibility with opaque URP Lit integration.</li>
+<li>Animated Transform endpoints, Humanoid mapping and selected-caster gizmos.</li>
+<li>Full/Half/Quarter compute, conservative CPU and screen-tile culling.</li>
+<li>Receiver layer filtering, optional stencil exclusion and diagnostic views.</li>
+<li>Renderer selection installer, resource repair and material conversion preview.</li>
+<li>Separate core / Editor / dependency-free procedural demo assemblies.</li>
+<li>Self-contained demo scene and settings; no import-time project configuration changes.</li>
+<li>English quick start, parameter reference, shader integration and known limitations.</li>
+<li>Development validation and tests excluded from the distributable folder.</li>
+<li>Removed local iOS build postprocessor and shared Apple signing identity.</li>
+</ul>
+<p>This is a release candidate. Price, marketing media and target-platform claims must be finalized by the
+publisher before submission. Publisher: LeYouGame; support: liuleyou888@gmail.com.</p>
+<h2>Animator example</h2>
+<p><code>Demo/Scenes/AnimatorDemo.unity</code> uses an actual AnimatorController and looping
+AnimationClip to drive a generic procedural rig. The procedural pose Update is
+disabled; capsule endpoints follow Animator output and visual geometry follows
+in LateUpdate. <code>Demo/Animation/AnimatorCharacter.prefab</code> is reusable example content.
+This is a generic Transform animation example, not a production Humanoid model
+or retargeting animation library. Use your own Humanoid avatar for automatic mapping.</p></main><footer><div class="wrap footer-inner"><span>© 2026 LeYouGame / liuleyou</span><span>Independent Unity rendering tools. Not affiliated with Unity Technologies.</span></div></footer></body></html>

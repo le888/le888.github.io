@@ -1,0 +1,1 @@
+const range=document.getElementById('compare-range');const comparison=document.getElementById('comparison');if(range&&comparison){const update=()=>comparison.style.setProperty('--split',`${range.value}%`);range.addEventListener('input',update);update();}

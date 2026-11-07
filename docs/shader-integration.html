@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Custom Shader Integration (URP 17.3) | Capsule Shadows | LeYouGame</title><link rel="stylesheet" href="../style.css"><link rel="icon" href="../assets/icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="/#work">Work</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main id="main" class="doc"><p><a href="/#documentation">All guides</a></p><p class="doc-note">Capsule Shadows for URP · Version 1.0.0 documentation · Unity 6000.3.27f1 / URP 17.3.0</p><h1>Custom Shader Integration (URP 17.3)</h1>
+<p>For ordinary opaque URP Lit materials use the conversion tool. Custom shaders
+must explicitly consume capsule visibility; adding only the Renderer Feature
+cannot modify their indirect lighting.</p>
+<p>The supplied <code>Shaders/CapsuleShadowLit.shader</code> is a URP Lit adaptation. In both
+its ForwardLit and GBuffer programs it includes:</p>
+<pre><code class="language-hlsl">#include &quot;Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl&quot;
+#include &quot;CapsuleShadowIndirectLighting.hlsl&quot;
+// Include the appropriate URP LitForwardPass.hlsl or LitGBufferPass.hlsl next.
+// After that pass include:
+#undef GlobalIllumination
+</code></pre>
+<p>Use a correct relative include path from your shader to the supplied HLSL file.
+The wrapper loads URP's original GlobalIllumination function before redirecting
+subsequent calls to CapsuleShadowGlobalIllumination. Its signature matches the
+URP 17.3 overload used by the supplied lighting passes, including screen UV.
+It multiplies the returned indirect contribution by the visibility texture.
+Direct lighting and emission must remain outside that multiplication.</p>
+<p>A custom lighting implementation can instead sample <code>_CapsuleIndirectVisibility</code>
+when <code>_CapsuleIndirectActive &gt; 0.5</code>; the texture is full camera resolution, with
+size in <code>_CapsuleIndirectVisibility_TexelSize.zw</code>. Use normalized camera screen UV,
+clamp pixel coordinates to the texture size, and multiply only your indirect
+contribution. <code>_CapsuleIndirectActive</code> is reset for each camera to avoid stale data.</p>
+<p>This is not a drop-in Shader Graph Custom Function integration: you must ensure
+the correct screen coordinates, lighting stage, material passes and depth agree.
+Transparent surfaces deliberately do not consume visibility. Custom displaced
+geometry needs a matching depth prepass and, if enabled, receiver mask behavior.</p>
+<p>When upgrading URP, compare original Lit properties, keyword variants, GI function
+signature, Forward and GBuffer pass behavior, depth passes and custom ShaderGUI.
+The Unity Companion License notice for the adapted Lit shader is included under
+ThirdPartyNotices. Do not remove third-party attribution when redistributing it.</p></main><footer><div class="wrap footer-inner"><span>© 2026 LeYouGame / liuleyou</span><span>Independent Unity rendering tools. Not affiliated with Unity Technologies.</span></div></footer></body></html>

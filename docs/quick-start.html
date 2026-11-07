@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick Start | Capsule Shadows | LeYouGame</title><link rel="stylesheet" href="../style.css"><link rel="icon" href="../assets/icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="/#work">Work</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main id="main" class="doc"><p><a href="/#documentation">All guides</a></p><p class="doc-note">Capsule Shadows for URP · Version 1.0.0 documentation · Unity 6000.3.27f1 / URP 17.3.0</p><h1>Quick Start</h1>
+<h2>Install into an existing URP project</h2>
+<ol>
+<li>Use Unity 6000.3.27f1 with URP 17.3.0. Back up your project as normal before importing assets.</li>
+<li>Import the complete CapsuleShadow product folder. Keep its <code>.meta</code> files intact.</li>
+<li>In Project Settings &gt; Graphics &gt; URP, disable Render Graph Compatibility Mode.</li>
+<li>Find the Universal Render Pipeline Asset used by your active quality level. Its
+   Renderer List identifies the Universal Renderer Data to configure. Cameras can
+   override the default renderer; configure each renderer that needs the effect.</li>
+<li>Open Tools &gt; Capsule Shadows &gt; Setup. Drag that Renderer Data into Target
+   Renderer, then click Install / Update. Existing renderer features are preserved.</li>
+<li>Leave receiver layer filtering off initially. It can be enabled later with your
+   own layers; the installer never changes TagManager or reserves layer indices.</li>
+<li>Select the ground/wall <strong>opaque URP Lit material assets</strong> in the Project window.
+   Open Tools &gt; Capsule Shadows &gt; Convert Selected URP Lit Materials. Review the
+   list, keep Create copies enabled, and convert. Assign the new Capsule materials
+   to the ground/wall renderers. In-place conversion is optional and supports Undo.</li>
+<li>Add CapsuleShadowCaster to the character root. With a Humanoid Animator in its
+   children, click Map 7 capsules from Humanoid Animator. Adjust the radii and
+   endpoint offsets to fit your model. Missing bones are skipped. For generic rigs,
+   add capsule entries and assign the endpoint Transforms manually.</li>
+<li>Ensure a directional light is available (URP main light, or an explicit
+   directional light assigned to the caster). Provide ambient/baked indirect light:
+   a scene lit only by direct light will show little or no capsule effect.</li>
+<li>Enter Play mode. To isolate the effect, compare the renderer feature Enable
+    toggle. Enable Show In Scene View if you also want an editor preview.</li>
+</ol>
+<h2>Run the supplied demo</h2>
+<ol>
+<li>Save your scene, then use Setup &gt; Open Demo Scene.</li>
+<li>For an isolated demo project, assign Demo/Settings/PC_RPAsset in Project Settings<blockquote>
+<p>Graphics &gt; Default Render Pipeline, and ensure the active quality level has no
+   different Render Pipeline Asset override. This is a manual project setting;
+   importing the product does not change it. Mobile_RPAsset is another example.</p>
+</blockquote>
+</li>
+<li>Enter Play mode. Compare 1/10 characters with shadows Off/On. Presets freeze
+   the pose and hide the panel. Press F1 or click/tap the top-left 100×100 screen
+   pixels to reopen it. Commands include <code>shadow on</code>, <code>shadow off</code>, <code>anim play</code>,
+   <code>anim freeze</code>, <code>test 1 on</code>, <code>test 10 on</code>, and <code>gm hide</code>.</li>
+<li>Both demo renderer features are already configured for 70 capsules, with a
+   maximum of 128. The demo uses numeric layers 8/9 within its own scene and the
+   receiver mask selects layer 8. Layer names are not required. These are example
+   settings; choose your own masks for existing projects.</li>
+<li>Restore your project's original pipeline selection after evaluating the demo.</li>
+</ol>
+<h2>Suggested starting settings</h2>
+<p>Use Half, Fast Polynomial, distance fade and tile culling for a balanced starting
+point. Quarter trades fine contact detail for lower compute resolution. Full is
+useful for quality comparisons. These are starting points, not device performance
+guarantees. Measure a Player build on the target device.</p>
+<h2>Animator example</h2>
+<p><code>Demo/Scenes/AnimatorDemo.unity</code> uses an actual AnimatorController and looping
+AnimationClip to drive a generic procedural rig. The procedural pose Update is
+disabled; capsule endpoints follow Animator output and visual geometry follows
+in LateUpdate. <code>Demo/Animation/AnimatorCharacter.prefab</code> is reusable example content.
+This is a generic Transform animation example, not a production Humanoid model
+or retargeting animation library. Use your own Humanoid avatar for automatic mapping.</p></main><footer><div class="wrap footer-inner"><span>© 2026 LeYouGame / liuleyou</span><span>Independent Unity rendering tools. Not affiliated with Unity Technologies.</span></div></footer></body></html>
