@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compatibility and Known Limitations | Capsule Shadows | LeYouGame</title><link rel="stylesheet" href="../style.css"><link rel="icon" href="../assets/icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="/#work">Work</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main id="main" class="doc"><p><a href="/#documentation">All guides</a></p><p class="doc-note">Capsule Shadows for URP · Version 1.0.0 documentation · Unity 6000.3.27f1 / URP 17.3.0</p><h1>Compatibility and Known Limitations</h1>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compatibility and Known Limitations | Capsule Shadows | LeYouGame</title><link rel="stylesheet" href="../style.css?v=1.0.0"><link rel="icon" href="../assets/icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="https://assetstore.unity.com/packages/vfx/shaders/fullscreen-camera-effects/capsule-shadows-for-urp-426810">Asset Store</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main id="main" class="doc"><p><a href="/#documentation">All guides</a></p><p class="doc-note">Capsule Shadows for URP · Version 1.0.0 documentation · Unity 6000.7.0f1 / URP 17.7.0</p><h1>Compatibility and Known Limitations</h1>
 <h2>Baseline</h2>
-<p>Development baseline: Unity 6000.3.27f1, URP 17.3.0, RenderGraph enabled.
+<p>Version 1.0.0 requires Unity 6000.7.0f1 with URP 17.7.0, Render Graph and compute shaders with compatible random-write formats.
 Other Unity/URP versions are not claimed compatible until tested; shader integration
 uses URP lighting internals and should be reviewed on upgrades.</p>
 <table>
@@ -13,7 +13,7 @@ uses URP lighting internals and should be reviewed on upgrades.</p>
 <tbody>
 <tr>
 <td>RenderGraph</td>
-<td>Required; Compatibility Mode skips rendering</td>
+<td>Required (enabled by default in Unity 6.7)</td>
 </tr>
 <tr>
 <td>Forward / Forward+ / Deferred+</td>
@@ -65,7 +65,7 @@ uses URP lighting internals and should be reviewed on upgrades.</p>
 </tr>
 <tr>
 <td>Windows DX11/DX12 / Android GLES</td>
-<td>Not certified by this release preparation</td>
+<td>Player builds require testing on the target device</td>
 </tr>
 <tr>
 <td>Android Vulkan / iOS Metal</td>
@@ -73,9 +73,7 @@ uses URP lighting internals and should be reviewed on upgrades.</p>
 </tr>
 </tbody>
 </table>
-<p>The new release preparation report in the repository records the checks actually
-run for packaging changes. Historical benchmark notes are development evidence,
-not performance guarantees for arbitrary scenes or hardware.</p>
+<p>Profile a Player build on your target hardware. Performance depends on resolution, capsule count and scene complexity.</p>
 <h2>Filtering and materials</h2>
 <p>Receiver-mask redraw uses an override material, so it cannot reproduce arbitrary
 vertex displacement, custom alpha clipping or double-sided rules. Check these

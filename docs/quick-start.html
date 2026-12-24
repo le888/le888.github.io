@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick Start | Capsule Shadows | LeYouGame</title><link rel="stylesheet" href="../style.css"><link rel="icon" href="../assets/icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="/#work">Work</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main id="main" class="doc"><p><a href="/#documentation">All guides</a></p><p class="doc-note">Capsule Shadows for URP · Version 1.0.0 documentation · Unity 6000.3.27f1 / URP 17.3.0</p><h1>Quick Start</h1>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick Start | Capsule Shadows | LeYouGame</title><link rel="stylesheet" href="../style.css?v=1.0.0"><link rel="icon" href="../assets/icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="https://assetstore.unity.com/packages/vfx/shaders/fullscreen-camera-effects/capsule-shadows-for-urp-426810">Asset Store</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main id="main" class="doc"><p><a href="/#documentation">All guides</a></p><p class="doc-note">Capsule Shadows for URP · Version 1.0.0 documentation · Unity 6000.7.0f1 / URP 17.7.0</p><h1>Quick Start</h1>
 <h2>Install into an existing URP project</h2>
 <ol>
-<li>Use Unity 6000.3.27f1 with URP 17.3.0. Back up your project as normal before importing assets.</li>
-<li>Import the complete CapsuleShadow product folder. Keep its <code>.meta</code> files intact.</li>
-<li>In Project Settings &gt; Graphics &gt; URP, disable Render Graph Compatibility Mode.</li>
+<li>Use Unity 6000.7.0f1 with URP 17.7.0. Back up your project as normal before importing assets.</li>
+<li>Get <a href="https://assetstore.unity.com/packages/vfx/shaders/fullscreen-camera-effects/capsule-shadows-for-urp-426810">Capsule Shadows for URP</a> from the Unity Asset Store. In Package Manager, select My Assets, download the package and import the entire <code>Capsule Shadows for URP</code> folder. Keep its <code>.meta</code> files intact.</li>
+<li>Confirm that the active quality level uses URP. Unity 6.7 uses Render Graph by default.</li>
 <li>Find the Universal Render Pipeline Asset used by your active quality level. Its
    Renderer List identifies the Universal Renderer Data to configure. Cameras can
    override the default renderer; configure each renderer that needs the effect.</li>
@@ -28,12 +28,9 @@
 <h2>Run the supplied demo</h2>
 <ol>
 <li>Save your scene, then use Setup &gt; Open Demo Scene.</li>
-<li>For an isolated demo project, assign Demo/Settings/PC_RPAsset in Project Settings<blockquote>
-<p>Graphics &gt; Default Render Pipeline, and ensure the active quality level has no
+<li>For an isolated demo project, assign Demo/Settings/PC_RPAsset in Project Settings &gt; Graphics &gt; Default Render Pipeline, and ensure the active quality level has no
    different Render Pipeline Asset override. This is a manual project setting;
-   importing the product does not change it. Mobile_RPAsset is another example.</p>
-</blockquote>
-</li>
+   importing the product does not change it. Mobile_RPAsset is another example.</li>
 <li>Enter Play mode. Compare 1/10 characters with shadows Off/On. Presets freeze
    the pose and hide the panel. Press F1 or click/tap the top-left 100×100 screen
    pixels to reopen it. Commands include <code>shadow on</code>, <code>shadow off</code>, <code>anim play</code>,

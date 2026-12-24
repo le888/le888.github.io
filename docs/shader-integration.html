@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Custom Shader Integration (URP 17.3) | Capsule Shadows | LeYouGame</title><link rel="stylesheet" href="../style.css"><link rel="icon" href="../assets/icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="/#work">Work</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main id="main" class="doc"><p><a href="/#documentation">All guides</a></p><p class="doc-note">Capsule Shadows for URP · Version 1.0.0 documentation · Unity 6000.3.27f1 / URP 17.3.0</p><h1>Custom Shader Integration (URP 17.3)</h1>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Custom Shader Integration (URP 17.7) | Capsule Shadows | LeYouGame</title><link rel="stylesheet" href="../style.css?v=1.0.0"><link rel="icon" href="../assets/icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="https://assetstore.unity.com/packages/vfx/shaders/fullscreen-camera-effects/capsule-shadows-for-urp-426810">Asset Store</a><a href="/docs/quick-start.html">Documentation</a><a href="/#support">Support</a></div></nav></header><main id="main" class="doc"><p><a href="/#documentation">All guides</a></p><p class="doc-note">Capsule Shadows for URP · Version 1.0.0 documentation · Unity 6000.7.0f1 / URP 17.7.0</p><h1>Custom Shader Integration (URP 17.7)</h1>
 <p>For ordinary opaque URP Lit materials use the conversion tool. Custom shaders
 must explicitly consume capsule visibility; adding only the Renderer Feature
 cannot modify their indirect lighting.</p>
@@ -13,7 +13,7 @@ its ForwardLit and GBuffer programs it includes:</p>
 <p>Use a correct relative include path from your shader to the supplied HLSL file.
 The wrapper loads URP's original GlobalIllumination function before redirecting
 subsequent calls to CapsuleShadowGlobalIllumination. Its signature matches the
-URP 17.3 overload used by the supplied lighting passes, including screen UV.
+URP 17.7 overload used by the supplied lighting passes, including screen UV, clear coat and environment reflection flags.
 It multiplies the returned indirect contribution by the visibility texture.
 Direct lighting and emission must remain outside that multiplication.</p>
 <p>A custom lighting implementation can instead sample <code>_CapsuleIndirectVisibility</code>
