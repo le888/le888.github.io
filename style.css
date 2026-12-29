@@ -20,3 +20,7 @@ section{padding:70px 0;border-top:1px solid #d5e2ed}.section-head{display:grid;g
 @media(max-width:360px){.actions .button{width:100%;text-align:center}}
 
 nav .links{flex-wrap:wrap;row-gap:8px}
+
+/* Shared LeYouGame publisher brand mark; product artwork remains independent. */
+.brand{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;flex-shrink:0}.brand .brand-mark{width:36px;height:36px;display:block;flex:none;border-radius:8px}.brand>span{display:inline-block}nav .links{min-width:0}
+@media(max-width:430px){.brand{gap:8px}.brand .brand-mark{width:32px;height:32px;border-radius:7px}.brand small{margin-left:8px}}
