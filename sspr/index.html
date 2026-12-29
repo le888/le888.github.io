@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen Space Planar Reflections for URP (SSPR) | LeYouGame</title>
+<meta name="description" content="Screen Space Planar Reflections for Unity 6.7 URP: water, polished floors and angled mirrors, up to four planes, Shader Graph and HLSL integration, with iPhone 12 comparisons.">
+<meta property="og:title" content="Screen Space Planar Reflections for URP | LeYouGame">
+<meta property="og:description" content="Reflect the geometry your camera already sees. Explore real pool and mirror captures, mobile profiling and integration examples. Coming to the Unity Asset Store.">
+<meta property="og:image" content="https://le888.github.io/sspr/assets/social.jpg">
+<meta property="og:type" content="website"><meta property="og:url" content="https://le888.github.io/sspr/">
+<link rel="canonical" href="https://le888.github.io/sspr/"><link rel="icon" href="assets/icon.png"><link rel="stylesheet" href="../style.css?v=1.0.0"><link rel="stylesheet" href="sspr.css?v=1">
+</head>
+<body class="sspr-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/">LeYouGame <small>by liuleyou</small></a><div class="links"><a href="/">Capsule Shadows</a><a href="/froxel-fog/">Froxel Fog</a><a href="/sspr/" aria-current="page">SSPR</a><a href="#guides">Documentation</a><a href="#support">Support</a></div></nav></header>
+<main id="main">
+<div class="sspr-hero">
+  <div class="wrap hero-layout">
+    <div class="hero-text">
+      <span class="release"><i></i> Coming to the Unity Asset Store</span>
+      <p class="eyebrow">REAL-TIME RENDERING / 03</p>
+      <h1>Screen Space<br>Planar Reflections<br><em>for URP.</em></h1>
+      <p class="hero-desc">Bring reflections to water, polished floors and angled mirrors without rendering from an extra reflection camera.</p>
+      <div class="actions"><a class="button" href="#compare">Explore the reflections ↓</a><a class="button secondary" href="#performance">See iPhone 12 tests</a></div>
+      <p class="hero-note">Unity 6000.7.0f1 · URP 17.7.0 · Render Graph</p>
+    </div>
+    <figure class="hero-figure">
+      <img src="assets/hall.webp" width="1600" height="900" alt="Golden sculpture reflected in two angled mirrors and a reflective floor" fetchpriority="high">
+      <figcaption>MultiMirrorGallery / captured in Unity on Metal</figcaption>
+    </figure>
+  </div>
+</div>
+<div class="wrap">
+<div class="spec-strip"><div><strong>4</strong><span>Active planes per camera</span></div><div><strong>3</strong><span>Reflection paths</span></div><div><strong>6</strong><span>Interactive demo scenes</span></div><div><strong>34</strong><span>Pages in the included English technical guide</span></div></div>
+<section id="compare">
+  <div class="section-head"><div><p class="kicker">01 / Real device comparison</p><h2>See what the<br>reflection adds.</h2></div><p>Compare the same camera pose with SSPR disabled and enabled. These are matching iPhone 12 (A14, Metal) screenshots from an earlier development test, downscaled for web viewing, using the Shared Array path at Half resolution. The original test art differs from the later gallery presentation. Drag the divider to inspect the water or the mirrors.</p></div>
+  <div class="scene-controls" role="group" aria-label="Select comparison scene"><button type="button" data-scene="pools" aria-pressed="true">Terraced pools · 4 planes</button><button type="button" data-scene="gallery" aria-pressed="false">Mirror gallery · 3 planes</button></div>
+  <div class="compare sspr-compare" id="comparison">
+    <img id="compare-off" src="assets/pool-off.webp" width="1600" height="739" alt="Terraced pools on iPhone 12, SSPR disabled" loading="eager">
+    <img id="compare-on" class="after" src="assets/pool-on.webp" width="1600" height="739" alt="Same terraced pools on iPhone 12, SSPR enabled" loading="eager">
+    <span class="divider" aria-hidden="true"></span><span class="compare-label off">SSPR off</span><span class="compare-label on">SSPR on</span>
+    <input class="range" id="compare-range" type="range" min="0" max="100" value="50" aria-label="Compare SSPR off and on" aria-describedby="compare-caption">
+  </div>
+  <p id="compare-caption" class="compare-caption" aria-live="polite">Terraced pools · left disabled, right Shared Array. Drag or use arrow keys.</p>
+  <div class="compare-shortcuts" role="group" aria-label="Compare view"><button type="button" data-cut="100">Show off</button><button type="button" data-cut="50">Split</button><button type="button" data-cut="0">Show on</button></div>
+  <p class="note">Source view: 2532 × 1170, render scale 0.8. These matched captures illustrate appearance, not the later performance measurement in the profiling section.</p>
+</section>
+<section id="features">
+  <div class="section-head"><div><p class="kicker">02 / Rendering features</p><h2>One camera.<br>Several reflective surfaces.</h2></div><p>SSPR projects visible opaque color and depth onto planar surfaces with screen-space compute shaders. It reuses the current camera's visible scene data; no second scene render is required. Missing information is handled with a material fallback.</p></div>
+  <div class="features">
+    <article><span class="feature-no">01</span><h3>Water, floors &amp; mirrors</h3><p>Use horizontal planes for water and Transform Oriented planes for walls and inclined panels. Match the normal to the reflecting side.</p></article>
+    <article><span class="feature-no">02</span><h3>Up to four active planes</h3><p>Multi-plane selection picks up to four per camera from up to 64 registered receivers. Start with the default single-plane path for a single shared height.</p></article>
+    <article><span class="feature-no">03</span><h3>Three reflection strategies</h3><p>Shared Array shares source reconstruction. Independent processes separate planes. Receiver ID trades layered storage for a visibility mask and one layer per texel.</p></article>
+    <article><span class="feature-no">04</span><h3>Quality controls</h3><p>Choose Full, Half or Quarter resolution. Tune gap filling, edge and distance fades; inspect coverage with the Validity view.</p></article>
+    <article><span class="feature-no">05</span><h3>Your own materials</h3><p>Start with SSPR Water or SSPR Surface, then use the Sample SSPR subgraph or an HLSL receiver. Three integration examples are included.</p></article>
+    <article><span class="feature-no">06</span><h3>URP renderer setup</h3><p>Install, repair and remove the feature through Tools → SSPR → Setup. Camera-local overrides help compare settings without changing renderer defaults.</p></article>
+  </div>
+  <figure class="wide-figure"><a href="assets/strategies.webp"><img src="assets/strategies.webp" width="1600" height="900" loading="lazy" alt="Diagram comparing three multi-plane reflection strategies, Independent, Shared Array and Receiver ID"></a><figcaption>Shared Array is the recommended starting point for multiple overlapping planes; Receiver ID is a separate trade-off, not a universal performance win.</figcaption></figure>
+</section>
+<section id="gallery">
+  <div class="section-head"><div><p class="kicker">03 / Demo gallery</p><h2>Water, glass<br>and angled reflections.</h2></div><p>Real Unity editor renders from the supplied scenes. Inspect the unlabelled scene stills or the annotated same-pose comparisons.</p></div>
+  <div class="gallery sspr-gallery">
+    <figure><a href="assets/pool.webp"><img src="assets/pool.webp" width="1600" height="900" alt="Four terraced pools reflecting the bathhouse walls and columns" loading="lazy"></a><figcaption>Terraced Pools · horizontal surfaces at four heights</figcaption></figure>
+    <figure><a href="assets/hall.webp"><img src="assets/hall.webp" width="1600" height="900" alt="Sculpture reflected in polished floor and two wall mirrors" loading="lazy"></a><figcaption>MultiMirrorGallery · three active planes</figcaption></figure>
+    <figure><a href="assets/west.webp"><img src="assets/west.webp" width="1600" height="900" alt="Angled gold-framed mirror in the gallery" loading="lazy"></a><figcaption>West mirror · inclined planar receiver</figcaption></figure>
+    <figure><a href="assets/water.webp"><img src="assets/water.webp" width="1600" height="900" alt="Harbour scene with water reflections" loading="lazy"></a><figcaption>Water · animated harbour demo</figcaption></figure>
+    <figure><a href="assets/pool-toggle.webp"><img src="assets/pool-toggle.webp" width="1600" height="900" alt="Same camera pool comparison, SSPR off versus on" loading="lazy"></a><figcaption>Water · same camera pose, off/on</figcaption></figure>
+    <figure><a href="assets/mirror-toggle.webp"><img src="assets/mirror-toggle.webp" width="1600" height="900" alt="Same camera mirror comparison, SSPR off versus on" loading="lazy"></a><figcaption>Mirrors · same camera pose, off/on</figcaption></figure>
+  </div>
+  <p class="note">Six demos are included in the candidate: Water, ReflectiveFloor, WallMirror, TiltedMirror, MultiMirrorGallery and TerracedPools.</p>
+</section>
+<section id="performance">
+  <div class="section-head"><div><p class="kicker">04 / Mobile profiling</p><h2>Tested on<br>iPhone 12.</h2></div><p>Short development tests on Apple A14 / Metal, Mobile Forward, 2532 × 1170 output at render scale 0.8. Shared Array + Half uses a 1013 × 468 reflection output per plane. Whole-frame and compute measurements are reported separately.</p></div>
+  <div class="performance-grid">
+    <article><p>Gallery / 3 active planes</p><strong>59.8 <small>FPS avg.</small></strong><dl><div><dt>Whole-frame GPU median</dt><dd>15.06 ms</dd></div><div><dt>SSPR compute median</dt><dd>2.75 ms</dd></div></dl></article>
+    <article><p>Terraced pools / 4 active planes</p><strong>59.8 <small>FPS avg.</small></strong><dl><div><dt>Whole-frame GPU median</dt><dd>15.16 ms</dd></div><div><dt>SSPR compute median</dt><dd>2.52 ms</dd></div></dl></article>
+  </div>
+  <figure class="wide-figure"><a href="assets/iphone.webp"><img src="assets/iphone.webp" width="1600" height="900" loading="lazy" alt="iPhone 12 benchmark slide with gallery and pools and separate frame and compute timings"></a><figcaption>360 frames (about six seconds per scene); 60 FPS target. Compute was measured in a separate static Metal trace and excludes receiver shading, mask passes and other work. Results are not a guarantee of sustained FPS or performance on other devices.</figcaption></figure>
+</section>
+<section id="guides">
+  <div class="section-head"><div><p class="kicker">05 / Integration &amp; documentation</p><h2>Ready for<br>your own materials.</h2></div><p>Use the supplied water and surface shaders, or integrate reflections into your material from Shader Graph or HLSL. The package is planned to include an illustrated 34-page English technical guide, material tutorial and troubleshooting references.</p></div>
+  <div class="gallery sspr-gallery">
+    <figure><a href="assets/setup.webp"><img src="assets/setup.webp" width="1600" height="900" loading="lazy" alt="Renderer feature setup in Unity Universal Renderer"></a><figcaption>Install and repair the feature on the selected renderer</figcaption></figure>
+    <figure><a href="assets/graph.webp"><img src="assets/graph.webp" width="1600" height="900" loading="lazy" alt="Shader Graph connection steps for Sample SSPR subgraph"></a><figcaption>Sample SSPR subgraph · Screen Position to ScreenUV</figcaption></figure>
+  </div>
+  <figure class="wide-figure"><a href="assets/guide.webp"><img src="assets/guide.webp" width="1600" height="900" loading="lazy" alt="Preview of the included illustrated technical guide"></a><figcaption>Preview of the English technical guide included in the package.</figcaption></figure>
+  <div class="split-section guide-columns"><div><h3>Quick start</h3><ol><li>Open Unity 6000.7.0f1 with URP 17.7.0.</li><li>Open Tools → SSPR → Setup and select your active Universal Renderer.</li><li>Install on the selected renderer; use the included Water or ReflectiveFloor demo.</li><li>Try Half resolution and inspect coverage before tuning the effect.</li></ol><p><a class="button" href="quick-start.html">Read quick start →</a></p></div><div><h3>Included in the release candidate</h3><ul><li>Editable renderer feature, compute shader, HLSL includes and surface shaders.</li><li>Sample SSPR subgraph and three integration examples.</li><li>Six removable demo scenes with camera overrides, original meshes and materials.</li><li>English setup, compatibility, troubleshooting and a 34-page technical PDF inside the package.</li></ul><p class="note">The private authoring repository and the paid Unity package are not distributed from this website.</p></div></div>
+</section>
+<section id="requirements">
+  <div class="section-head"><div><p class="kicker">06 / Before integrating</p><h2>Compatibility<br>and limitations.</h2></div><p>SSPR is a screen-space technique. It is a purposeful approximation, not a recursive or full-scene ray traced reflection system.</p></div>
+  <div class="split-section">
+    <div><h3>Requirements</h3><details open><summary>Which Unity/URP version?</summary><p>Unity 6000.7.0f1, URP 17.7.0 with matching Core RP and Shader Graph. Render Graph, Universal Renderer, Linear color, perspective Base camera and fixed render scale.</p></details><details open><summary>Which platforms have been verified?</summary><p>Apple silicon macOS Metal Editor with Forward+ and SSAO, and an iPhone 12 Metal development player with Mobile Forward. Windows, DX12, Android, Vulkan, Deferred, desktop players, orthographic cameras and other versions have not been verified.</p></details><details><summary>Required GPU capabilities?</summary><p>Compute shaders, structured-buffer atomics and RGBA16F load/store. Shared Array requires 2D texture arrays; Receiver ID requires renderable R8 and D16.</p></details></div>
+    <div><h3>Known limits</h3><details open><summary>Can it reflect invisible objects?</summary><p>No. Only camera-visible opaque color and depth provide samples. Hidden, off-screen and transparent geometry cannot be reconstructed. Use a sky or reflection probe as a fallback.</p></details><details><summary>Does it support every URP material?</summary><p>Ordinary opaque URP Lit materials require a compatible receiver pass. The supplied graph examples use Shared Array if Receiver ID is requested. Single-layer ID can show artifacts at overlapping surfaces and fine edges.</p></details><details><summary>Does it work with dynamic resolution or XR?</summary><p>No. Built-in, HDRP, 2D Renderer, XR, Overlay cameras, dynamic resolution, and recursive mirrors are outside this release's scope. A camera allowing dynamic resolution skips SSPR.</p></details></div>
+  </div>
+</section>
+<section id="support" class="split-section">
+  <div><p class="kicker">07 / Contact</p><h2>Coming to the<br>Unity Asset Store.</h2><p>Screen Space Planar Reflections for URP is being prepared for release. The purchase link will appear here when the listing is publicly available.</p><p>Questions? <a href="mailto:liuleyou888@gmail.com">liuleyou888@gmail.com</a></p><p class="note">For support, include Unity and URP versions, graphics API, camera and renderer settings, selected reflection path and a reproducible example.</p></div>
+  <div><h3>More rendering tools by LeYouGame</h3><ul class="doc-links"><li><a href="/">Capsule Shadows for URP →</a></li><li><a href="/froxel-fog/">Froxel Fog for URP →</a></li></ul></div>
+</section>
+</div>
+</main>
+<footer><div class="wrap footer-inner"><span>© 2026 LeYouGame / liuleyou</span><span>Independent Unity rendering tools. Not affiliated with Unity Technologies.</span></div></footer>
+<script src="sspr.js?v=1" defer></script>
+</body></html>

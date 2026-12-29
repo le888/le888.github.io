@@ -1,12 +1,12 @@
 # LeYouGame portfolio and documentation
 
-Public static website for liuleyou / LeYouGame and Capsule Shadows for URP.
+Public static website for liuleyou / LeYouGame: Capsule Shadows, Froxel Fog and Screen Space Planar Reflections for URP.
 
 Website: https://le888.github.io/
 
 ## Edit and publish
 
-Edit `index.html`, `style.css`, `script.js` and the HTML guides in `docs/`. Changes pushed to `main` are published through GitHub Pages (root directory). No build tools or runtime dependencies are required.
+Edit `index.html`, `style.css`, `script.js` and the HTML guides in `docs/` and product pages in `froxel-fog/` and `sspr/`. Changes pushed to `main` are published through GitHub Pages (root directory). No build tools or runtime dependencies are required.
 
 For local preview: `python -m http.server 8080`.
 
